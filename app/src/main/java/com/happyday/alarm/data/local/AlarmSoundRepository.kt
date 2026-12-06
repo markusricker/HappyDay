@@ -3,6 +3,9 @@ package com.happyday.alarm.data.local
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.io.FileOutputStream
 
@@ -14,12 +17,28 @@ data class AlarmSoundFile(
 
 class AlarmSoundRepository(private val context: Context) {
 
+    private val prefs = context.getSharedPreferences(
+        "happyday_bundled_alarms",
+        Context.MODE_PRIVATE
+    )
+
+    private val _alarmFiles = MutableStateFlow<List<AlarmSoundFile>>(emptyList())
+    val alarmFiles: StateFlow<List<AlarmSoundFile>> = _alarmFiles.asStateFlow()
+
     val alarmsDirectory: File
         get() = File(context.filesDir, ALARMS_DIR_NAME).apply {
             if (!exists()) {
                 mkdirs()
             }
         }
+
+    init {
+        refreshList()
+    }
+
+    fun refreshList() {
+        _alarmFiles.value = listMp3Files()
+    }
 
     fun listMp3Files(): List<AlarmSoundFile> {
         val dir = alarmsDirectory
@@ -38,6 +57,76 @@ class AlarmSoundRepository(private val context: Context) {
                     sizeBytes = file.length()
                 )
             }
+    }
+
+    /**
+     * Copies any newly bundled .mp3 files from APK assets/alarms/ into filesDir/alarms/.
+     * Returns the first bundled filename if this is the initial default setup, else null.
+     */
+    @Synchronized
+    fun syncBundledAlarms(): String? {
+        val assetNames = runCatching {
+            context.assets.list(BUNDLED_ASSETS_DIR)?.toList().orEmpty()
+        }.getOrDefault(emptyList())
+            .filter { it.lowercase().endsWith(".mp3") }
+            .sortedBy { it.lowercase() }
+
+        val previouslySynced = prefs.getStringSet(KEY_SYNCED_ASSETS, emptySet())
+            ?.toMutableSet()
+            ?: mutableSetOf()
+
+        var copiedAny = false
+        for (assetName in assetNames) {
+            val safeName = sanitizeMp3FileName(assetName)
+            val destFile = File(alarmsDirectory, safeName)
+
+            val alreadySynced = assetName in previouslySynced
+            if (!alreadySynced || !destFile.exists() || destFile.length() == 0L) {
+                if (!alreadySynced) {
+                    val tempFile = File(alarmsDirectory, "$safeName.bundled_tmp")
+                    val success = runCatching {
+                        context.assets.open("$BUNDLED_ASSETS_DIR/$assetName").use { input ->
+                            FileOutputStream(tempFile).use { output ->
+                                val bytes = input.copyTo(output)
+                                output.flush()
+                                bytes > 0L
+                            }
+                        }
+                    }.getOrDefault(false)
+
+                    if (success && tempFile.exists() && tempFile.length() > 0L) {
+                        if (destFile.exists()) {
+                            destFile.delete()
+                        }
+                        if (!tempFile.renameTo(destFile)) {
+                            tempFile.copyTo(destFile, overwrite = true)
+                            tempFile.delete()
+                        }
+                        previouslySynced.add(assetName)
+                        copiedAny = true
+                    } else {
+                        tempFile.delete()
+                    }
+                }
+            }
+        }
+
+        if (copiedAny) {
+            prefs.edit().putStringSet(KEY_SYNCED_ASSETS, previouslySynced).apply()
+        }
+
+        refreshList()
+
+        val initialDefaultApplied = prefs.getBoolean(KEY_INITIAL_DEFAULT_APPLIED, false)
+        if (!initialDefaultApplied && assetNames.isNotEmpty()) {
+            prefs.edit().putBoolean(KEY_INITIAL_DEFAULT_APPLIED, true).apply()
+            val firstSafeName = sanitizeMp3FileName(assetNames.first())
+            if (File(alarmsDirectory, firstSafeName).exists()) {
+                return firstSafeName
+            }
+        }
+
+        return null
     }
 
     fun resolvePlayableMp3(selectedFileName: String?): File? {
@@ -87,13 +176,14 @@ class AlarmSoundRepository(private val context: Context) {
                 throw IllegalStateException("Failed to store imported MP3 file.")
             }
 
+            refreshList()
             destination.name
         }
     }
 
     fun deleteMp3File(fileName: String): Boolean {
         val target = File(alarmsDirectory, fileName)
-        return if (
+        val deleted = if (
             target.exists() &&
             target.isFile &&
             target.canonicalPath.startsWith(alarmsDirectory.canonicalPath)
@@ -102,6 +192,10 @@ class AlarmSoundRepository(private val context: Context) {
         } else {
             false
         }
+        if (deleted) {
+            refreshList()
+        }
+        return deleted
     }
 
     private fun queryDisplayName(uri: Uri): String? {
@@ -153,5 +247,8 @@ class AlarmSoundRepository(private val context: Context) {
 
     companion object {
         private const val ALARMS_DIR_NAME = "alarms"
+        private const val BUNDLED_ASSETS_DIR = "alarms"
+        private const val KEY_SYNCED_ASSETS = "synced_assets"
+        private const val KEY_INITIAL_DEFAULT_APPLIED = "initial_default_applied"
     }
 }
