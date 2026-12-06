@@ -27,7 +27,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.happyday.alarm.data.local.AlarmSoundFile
 import com.happyday.alarm.data.model.AppSettings
 import com.happyday.alarm.data.remote.NewsFetchResult
 import com.happyday.alarm.ui.components.SemanticTone
@@ -56,14 +55,12 @@ class MainActivity : ComponentActivity() {
             )
             val cachedNews by app.newsCacheRepository.cachedNews.collectAsState()
             val isTtsSpeaking by app.newsTtsManager.isSpeaking.collectAsState()
+            val mp3Files by app.alarmSoundRepository.alarmFiles.collectAsState()
 
             var currentRoute by remember { mutableStateOf(AppRoute.MAIN) }
             var isFetching by remember { mutableStateOf(false) }
             var fetchError by remember { mutableStateOf<String?>(null) }
 
-            var mp3Files by remember {
-                mutableStateOf<List<AlarmSoundFile>>(app.alarmSoundRepository.listMp3Files())
-            }
             var soundFeedback by remember {
                 mutableStateOf<Pair<String, SemanticTone>?>(null)
             }
@@ -91,7 +88,7 @@ class MainActivity : ComponentActivity() {
                         hasNotificationPermission = checkNotificationPermission()
                         canScheduleExact = app.alarmScheduler.canScheduleExactAlarms()
                         canUseFullScreenIntent = checkFullScreenIntentPermission()
-                        mp3Files = app.alarmSoundRepository.listMp3Files()
+                        app.alarmSoundRepository.refreshList()
                     }
                 }
                 lifecycleOwner.lifecycle.addObserver(observer)
@@ -164,7 +161,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onOpenSettings = {
                                 soundFeedback = null
-                                mp3Files = app.alarmSoundRepository.listMp3Files()
+                                app.alarmSoundRepository.refreshList()
                                 currentRoute = AppRoute.SETTINGS
                             },
                             onStopTts = {
@@ -221,7 +218,6 @@ class MainActivity : ComponentActivity() {
                                 scope.launch {
                                     val importResult = app.alarmSoundRepository.importMp3FromUri(uri)
                                     importResult.onSuccess { importedFileName ->
-                                        mp3Files = app.alarmSoundRepository.listMp3Files()
                                         app.settingsRepository.setSelectedAlarmFile(importedFileName)
                                         soundFeedback = "Imported and selected $importedFileName" to
                                             SemanticTone.SUCCESS
@@ -236,7 +232,6 @@ class MainActivity : ComponentActivity() {
                                 scope.launch {
                                     val deleted = app.alarmSoundRepository.deleteMp3File(fileName)
                                     if (deleted) {
-                                        mp3Files = app.alarmSoundRepository.listMp3Files()
                                         if (settings.selectedAlarmFileName == fileName) {
                                             app.settingsRepository.setSelectedAlarmFile(null)
                                         }
