@@ -4,15 +4,20 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.media.AudioAttributes
 import com.happyday.alarm.alarm.AlarmScheduler
 import com.happyday.alarm.data.local.AlarmSoundRepository
 import com.happyday.alarm.data.local.NewsCacheRepository
 import com.happyday.alarm.data.local.SettingsRepository
 import com.happyday.alarm.data.remote.GitHubNewsFetcher
 import com.happyday.alarm.tts.NewsTtsManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class HappyDayApplication : Application() {
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     lateinit var settingsRepository: SettingsRepository
         private set
@@ -42,6 +47,16 @@ class HappyDayApplication : Application() {
         newsTtsManager = NewsTtsManager(applicationContext)
 
         createNotificationChannels()
+
+        appScope.launch {
+            val defaultBundledFile = alarmSoundRepository.syncBundledAlarms()
+            if (defaultBundledFile != null) {
+                val current = settingsRepository.getCurrentSettings()
+                if (current.selectedAlarmFileName == null) {
+                    settingsRepository.setSelectedAlarmFile(defaultBundledFile)
+                }
+            }
+        }
     }
 
     private fun createNotificationChannels() {
