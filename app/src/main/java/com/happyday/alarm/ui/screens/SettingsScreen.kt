@@ -194,31 +194,29 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
-                        Text(
-                            text = "Daily Alarm Time",
-                            style = typography.headingCard,
-                            color = colors.textPrimary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Minimum 05:00 AM (00:00–04:59 locked)",
-                            style = typography.bodySmall,
-                            color = colors.textSecondary
-                        )
-                    }
+                    Text(
+                        text = "Daily Alarm Time",
+                        style = typography.headingCard,
+                        color = colors.textPrimary
+                    )
                     Text(
                         text = settings.formattedAlarmTime(),
                         style = typography.headingLarge,
                         color = colors.brandAccent
                     )
                 }
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(22.dp))
                 FlatSecondaryButton(
                     text = "Change Alarm Time",
                     onClick = { showTimePickerDialog = true },
                     leadingIcon = FlatIcons.Clock,
                     modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Minimum 05:00 AM (00:00–04:59 locked)",
+                    style = typography.bodySmall,
+                    color = colors.textSecondary
                 )
             }
 
