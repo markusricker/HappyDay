@@ -2,7 +2,6 @@ package com.happyday.alarm.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,8 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.happyday.alarm.data.model.AppSettings
 import com.happyday.alarm.data.model.NewsItem
 import com.happyday.alarm.data.model.NewsPayload
@@ -75,7 +76,6 @@ fun MainScreen(
     onRequestFullScreenIntentPermission: () -> Unit
 ) {
     val colors = HappyDayTheme.colors
-    val typography = HappyDayTheme.typography
 
     Scaffold(
         containerColor = colors.background,
@@ -185,7 +185,42 @@ fun MainScreen(
                     )
                 }
             }
+
+            MainFooterCredits()
         }
+    }
+}
+
+@Composable
+private fun MainFooterCredits() {
+    val colors = HappyDayTheme.colors
+    val typography = HappyDayTheme.typography
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(1.dp)
+    ) {
+        Text(
+            text = "Created with Google AI Studio",
+            style = typography.bodySmall.copy(
+                fontSize = 10.sp,
+                lineHeight = 13.sp
+            ),
+            color = colors.textSecondary.copy(alpha = 0.7f),
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = "News fetched with Make",
+            style = typography.bodySmall.copy(
+                fontSize = 10.sp,
+                lineHeight = 13.sp
+            ),
+            color = colors.textSecondary.copy(alpha = 0.7f),
+            textAlign = TextAlign.Center
+        )
     }
 }
 
