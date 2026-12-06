@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-keepclassmembers class com.happyday.alarm.data.model.** { *; }
+-dontwarn kotlinx.serialization.**
