@@ -1,1 +1,14 @@
-
+```json
+{
+  "date": "2026-12-07",
+  "morning_note": "Today brings promising advances in understanding cellular function through computational biology.",
+  "items": [
+    {
+      "headline": "AI identifies novel genetic regulatory patterns controlling cell specialization",
+      "summary": "Researchers developed artificial intelligence tools to discover previously unknown regulatory elements in DNA that act as molecular switches determining which genes become active in different cell types. Understanding these mechanisms could lead to better treatments for diseases involving abnormal cell development and improve regenerative medicine approaches.",
+      "source": "Phys.org",
+      "link": "https://phys.org/news/2026-12-grammar-life-ai-genetic.html"
+    }
+  ]
+}
+```
