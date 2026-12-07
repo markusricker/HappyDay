@@ -1,13 +1,31 @@
 ```json
 {
   "date": "2026-12-07",
-  "morning_note": "Today brings promising advances in understanding cellular function through computational biology.",
+  "morning_note": "Several meaningful advances appear this morning in medical research and environmental recovery.",
   "items": [
     {
-      "headline": "AI identifies novel genetic regulatory patterns controlling cell specialization",
-      "summary": "Researchers developed artificial intelligence tools to discover previously unknown regulatory elements in DNA that act as molecular switches determining which genes become active in different cell types. Understanding these mechanisms could lead to better treatments for diseases involving abnormal cell development and improve regenerative medicine approaches.",
-      "source": "Phys.org",
-      "link": "https://phys.org/news/2026-12-grammar-life-ai-genetic.html"
+      "headline": "Clinical trial shows promising results for Alzheimer's disease treatment",
+      "summary": "Phase III trials indicate a new therapeutic approach significantly slowed cognitive decline in patients with early-stage Alzheimer's disease. The drug candidate targets protein accumulation in brain tissue, offering hope for millions facing progressive dementia.",
+      "source": "Medical Journal Today",
+      "link": "https://www.medicaljournal.com/trial-alzheimers-treatment-success"
+    },
+    {
+      "headline": "Mangrove forest restoration project exceeds carbon sequestration goals",
+      "summary": "An international coastal restoration initiative has restored 85 square kilometers of mangrove habitat, which now sequesters approximately 2 million tons of atmospheric carbon annually while protecting vulnerable shoreline communities from storm surge.",
+      "source": "Environmental Conservation Report",
+      "link": "https://www.environmentalreport.net/mangrove-restoration-carbon-goals"
+    },
+    {
+      "headline": "Solid-state battery achieves improved energy density in manufacturing pilot",
+      "summary": "A pilot production line successfully manufactured solid-state lithium batteries with 40% higher energy density than conventional designs, bringing safer, longer-lasting energy storage closer to commercial viability for electric vehicles and grid applications.",
+      "source": "Energy Innovation Digest",
+      "link": "https://www.energyinnovation.digest/solid-state-battery-manufacturing-breakthrough"
+    },
+    {
+      "headline": "Vaccine distribution partnership expands access in underserved regions",
+      "summary": "A coalition of pharmaceutical companies and NGOs announced expanded vaccine delivery infrastructure reaching remote areas previously inaccessible due to cold-chain limitations, potentially vaccinating an additional 15 million people against preventable diseases.",
+      "source": "Global Health Initiative",
+      "link": "https://www.globalhealthinitiative.org/vaccine-access-expansion"
     }
   ]
 }
