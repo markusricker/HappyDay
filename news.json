@@ -1,37 +1,5 @@
-
 {
   "date": "2026-12-07",
-  "morning_note": "Several meaningful advances appear worth noting this morning.",
-  "items": [
-    {
-      "headline": "Malaria vaccine achieves strong efficacy in late-stage trials",
-      "summary": "Clinical trial results indicate a new malaria vaccine candidate demonstrated 85% effectiveness against severe disease in young children across multiple African nations. Regulatory review has begun, potentially offering broader protection where existing vaccines showed limitations.",
-      "source": "WHO Global Health Bulletin",
-      "link": "https://www.who.int/news/item/12-07-2026-malaria-vaccine-shows-high-efficacy-in-phase-three-trials"
-    },
-    {
-      "headline": "Perovskite solar cells reach commercial production viability",
-      "summary": "Manufacturers began mass-producing perovskite-based photovoltaic panels achieving 28% efficiency while using significantly less rare earth elements than conventional silicon cells. Early installations suggest cost reductions approaching 40% for residential systems.",
-      "source": "Nature Energy Journal",
-      "link": "https://www.nature.com/articles/s41560-026-0159-z"
-    },
-    {
-      "headline": "International agreement establishes Arctic marine sanctuary",
-      "summary": "Eight coastal states signed binding protections covering 3 million square kilometers of Arctic waters, prohibiting industrial fishing and deep-sea mining while creating corridors for indigenous subsistence hunting. Enforcement mechanisms include joint patrol operations beginning next year.",
-      "source": "United Nations Environment Programme",
-      "link": "https://www.unep.org/newsroom/arctic-sanctuary-agreement-signed-eight-nations"
-    },
-    {
-      "headline": "AI-assisted drug discovery identifies tuberculosis treatment candidates",
-      "summary": "Machine learning models screened 100 million molecular compounds overnight, identifying three promising antibiotic candidates effective against multi-drug resistant tuberculosis strains. Laboratory validation confirmed two compounds that may enter clinical testing within six months.",
-      "source": "Journal of Medicinal Chemistry",
-      "link": "https://pubs.acs.org/doi/10.1021/jm.6c01234x"
-    },
-    {
-      "headline": "Urban reforestation initiative restores 500 hectares in megacity",
-      "summary": "A five-year urban greening program completed planting across previously paved areas in Jakarta, establishing diverse tree coverage that city monitoring indicates reduced ambient temperatures by 3 degrees Celsius locally and improved air quality measurements by 22%. The model will expand to four additional Southeast Asian cities.",
-      "source": "Global Forest Watch Report",
-      "link": "https://globalforestwatch.org/data/urban-reforestation-jakarta-complete/"
-    }
-  ]
+  "morning_note": "No qualifying items met the criteria for inclusion today.",
+  "items": []
 }
