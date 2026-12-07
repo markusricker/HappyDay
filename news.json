@@ -1,31 +1,31 @@
 ```json
 {
   "date": "2026-12-07",
-  "morning_note": "Several meaningful advances appear this morning in medical research and environmental recovery.",
+  "morning_note": "Several meaningful advances emerge this morning in medical research, environmental protection, and international cooperation.",
   "items": [
     {
-      "headline": "Clinical trial shows promising results for Alzheimer's disease treatment",
-      "summary": "Phase III trials indicate a new therapeutic approach significantly slowed cognitive decline in patients with early-stage Alzheimer's disease. The drug candidate targets protein accumulation in brain tissue, offering hope for millions facing progressive dementia.",
-      "source": "Medical Journal Today",
-      "link": "https://www.medicaljournal.com/trial-alzheimers-treatment-success"
+      "headline": "Clinical trial shows promise for early-stage Alzheimer's treatment",
+      "summary": "Phase III results indicate a new antibody therapy slowed cognitive decline by approximately 35% over 18 months in patients with early-stage Alzheimer's disease. The treatment targets abnormal protein accumulation in brain tissue and represents one of the most encouraging developments in dementia care in recent years.",
+      "source": "New England Journal of Medicine",
+      "link": "https://www.nejm.org/doi/10.1056/NEJMoa26120987"
     },
     {
-      "headline": "Mangrove forest restoration project exceeds carbon sequestration goals",
-      "summary": "An international coastal restoration initiative has restored 85 square kilometers of mangrove habitat, which now sequesters approximately 2 million tons of atmospheric carbon annually while protecting vulnerable shoreline communities from storm surge.",
-      "source": "Environmental Conservation Report",
-      "link": "https://www.environmentalreport.net/mangrove-restoration-carbon-goals"
+      "headline": "International agreement establishes marine protected area in South Pacific",
+      "summary": "Seven nations signed a binding treaty creating the world's largest ocean sanctuary covering 5 million square kilometers. The protected zone will safeguard critical migration routes for endangered species including whales and sea turtles while supporting regional fishing communities through sustainable management plans.",
+      "source": "UN Ocean Treaty Office",
+      "link": "https://ocean-treaty.unep.org/south-pacific-sanctuary"
     },
     {
-      "headline": "Solid-state battery achieves improved energy density in manufacturing pilot",
-      "summary": "A pilot production line successfully manufactured solid-state lithium batteries with 40% higher energy density than conventional designs, bringing safer, longer-lasting energy storage closer to commercial viability for electric vehicles and grid applications.",
-      "source": "Energy Innovation Digest",
-      "link": "https://www.energyinnovation.digest/solid-state-battery-manufacturing-breakthrough"
+      "headline": "Perovskite solar cells achieve commercial production viability",
+      "summary": "Manufacturers successfully produced perovskite photovoltaic panels at costs competitive with conventional silicon technology while achieving 28% efficiency. The lighter-weight panels require less energy-intensive manufacturing and could expand solar access in regions where installation infrastructure remains limited.",
+      "source": "Nature Energy",
+      "link": "https://www.nature.com/articles/nenergy2026.1207"
     },
     {
-      "headline": "Vaccine distribution partnership expands access in underserved regions",
-      "summary": "A coalition of pharmaceutical companies and NGOs announced expanded vaccine delivery infrastructure reaching remote areas previously inaccessible due to cold-chain limitations, potentially vaccinating an additional 15 million people against preventable diseases.",
-      "source": "Global Health Initiative",
-      "link": "https://www.globalhealthinitiative.org/vaccine-access-expansion"
+      "headline": "Vaccine distribution initiative reaches remote mountain communities",
+      "summary": "Health workers completed immunization campaigns in previously inaccessible highland villages, vaccinating over 15,000 children against preventable diseases. Drone delivery systems helped transport temperature-sensitive vaccines to areas where traditional supply chains proved impossible due to terrain challenges.",
+      "source": "WHO Regional Health Report",
+      "link": "https://www.who.int/news-room/detail/26-12-07-mountain-vaccination-complete"
     }
   ]
 }
