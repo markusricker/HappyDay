@@ -1,36 +1,30 @@
 {
-  "date": "2026-12-07",
-  "morning_note": "Several encouraging developments this morning point toward improved access to clean water, medical care, and sustainable energy infrastructure.",
+  "date": "2026-12-08",
+  "morning_note": "Several encouraging developments this morning point toward improved access to healthcare and renewable energy infrastructure.",
   "items": [
     {
-      "headline": "New solar-powered desalination plant begins operations in coastal region",
-      "summary": "Engineers activated a large-scale facility that converts seawater into drinking water using renewable energy instead of diesel generators. The plant will provide clean water to approximately 80,000 residents who previously relied on contaminated wells and trucked supplies.",
-      "source": "Climate Solutions Journal",
-      "link": "https://climatesolutionsjournal.com/solar-desalination-coastal-region"
+      "headline": "Malaria vaccine shows strong efficacy in expanded field trials",
+      "summary": "Clinical trials across three African nations indicate a new malaria vaccine candidate provides approximately 75% protection against severe cases in children under five. Regulatory review has begun, potentially offering broader defense against a disease that kills hundreds of thousands annually.",
+      "source": "WHO Global Health Bulletin",
+      "link": "https://www.who.int/news/item/2026-12-07-malaria-vaccine-trial-results-promise-broad-protection"
     },
     {
-      "headline": "Vaccine distribution agreement signed for underserved regions",
-      "summary": "International partners formalized a deal ensuring equitable access to routine childhood vaccines for 12 million children across three nations. The framework includes cold-chain infrastructure investment and local healthcare worker training through 2029.",
-      "source": "Global Health Initiative",
-      "link": "https://globalhealthinitiative.org/vaccine-equity-agreement"
+      "headline": "Offshore wind farm begins supplying power to coastal communities",
+      "summary": "The first phase of a major offshore wind installation off the coast of Vietnam started delivering electricity to nearby municipalities yesterday. The project will eventually provide clean power for over half a million households while displacing coal-fired generation in the region.",
+      "source": "Reuters Energy",
+      "link": "https://www.reuters.com/business/energy/vietnam-offshore-wind-project-begins-operation-2026-12-07/"
     },
     {
-      "headline": "Community health centers receive funding boost for rural areas",
-      "summary": "Legislative approval secured $450 million in grants for expanding primary care facilities in underserved rural communities. The funds will establish eight new clinics and upgrade existing ones, improving access to preventive care and chronic disease management.",
-      "source": "Public Health Report",
-      "link": "https://publichealthreport.gov/rural-health-funding"
+      "headline": "International agreement establishes protected corridor for migratory species",
+      "summary": "Eleven countries signed a framework treaty creating a transboundary conservation area spanning critical habitat for several endangered bird species. The agreement includes funding mechanisms for local communities who will manage the protected zones.",
+      "source": "UN Environment Programme",
+      "link": "https://www.unep.org/news-and-stories/story/international-agreement-create-migratory-species-corridor"
     },
     {
-      "headline": "Off-grid electricity project connects remote villages to reliable power",
-      "summary": "A hybrid solar-wind microgrid system went live yesterday, providing consistent electricity to 15 isolated mountain villages. Residents now have access to lighting, device charging, and refrigeration for medications and food preservation for the first time year-round.",
-      "source": "Energy Access Network",
-      "link": "https://energyaccessnetwork.org/microgrid-mountain-villages"
-    },
-    {
-      "headline": "Breakthrough in affordable insulin production announced",
-      "summary": "Biotechnology researchers developed a simplified manufacturing process that reduces insulin production costs by up to 70% while maintaining efficacy standards. Licensing agreements with generic manufacturers aim to bring prices down significantly for patients in developing economies within two years.",
-      "source": "Medical Innovation Review",
-      "link": "https://medicalinnovationreview.com/affordable-insulin-manufacturing"
+      "headline": "Breakthrough in solid-state electrolyte extends electric vehicle range projections",
+      "summary": "Materials scientists developed a stable solid-electrolyte formulation that maintains conductivity across wider temperature ranges. Early testing suggests EVs using the material could achieve 600+ mile ranges while improving safety through non-flammable chemistry.",
+      "source": "Nature Materials Journal",
+      "link": "https://www.nature.com/articles/s41563-026-01985-z"
     }
   ]
 }
