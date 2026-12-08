@@ -24,20 +24,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,11 +51,7 @@ import com.happyday.alarm.ui.components.FlatTagPill
 import com.happyday.alarm.ui.components.FlatToggleSwitch
 import com.happyday.alarm.ui.components.SemanticTone
 import com.happyday.alarm.ui.theme.HappyDayTheme
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     settings: AppSettings,
@@ -74,6 +66,7 @@ fun MainScreen(
     onFetchNewsClick: () -> Unit,
     onOpenSettings: () -> Unit,
     onStopTts: () -> Unit,
+    onSpeakNews: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onRequestExactAlarmPermission: () -> Unit,
     onRequestFullScreenIntentPermission: () -> Unit
@@ -83,20 +76,19 @@ fun MainScreen(
         containerColor = colors.background,
         topBar = { MainTopBar(settings, onToggleAlarm, onOpenSettings) },
         bottomBar = {
-            if (isTtsSpeaking) Surface(color = colors.surface) {
-                Column(
-                    Modifier.fillMaxWidth().border(1.dp, colors.border)
-                        .navigationBarsPadding().padding(16.dp)
-                ) {
-                    FlatPrimaryButton(
-                        "Speaker Off",
-                        onStopTts,
-                        leadingIcon = FlatIcons.VolumeX,
-                        backgroundColor = colors.error,
-                        contentColor = colors.background,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+            Column(
+                Modifier.fillMaxWidth().border(1.dp, colors.border)
+                    .navigationBarsPadding().padding(16.dp)
+            ) {
+                FlatPrimaryButton(
+                    text = if (isTtsSpeaking) "Stop reading" else "Give me the News",
+                    onClick = if (isTtsSpeaking) onStopTts else onSpeakNews,
+                    enabled = isTtsSpeaking || cachedNews != null,
+                    leadingIcon = if (isTtsSpeaking) FlatIcons.VolumeX else FlatIcons.Volume2,
+                    backgroundColor = if (isTtsSpeaking) colors.error else colors.brandAccent,
+                    contentColor = if (isTtsSpeaking) colors.background else colors.onBrandAccent,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     ) { insets ->
@@ -135,24 +127,7 @@ fun MainScreen(
             if (cachedNews == null) {
                 EmptyNewsContent(isFetching, fetchError, onFetchNewsClick, Modifier.weight(1f))
             } else {
-                val pullRefreshState = rememberPullToRefreshState()
-                PullToRefreshBox(
-                    isRefreshing = isFetching,
-                    onRefresh = onFetchNewsClick,
-                    state = pullRefreshState,
-                    indicator = {
-                        PullToRefreshDefaults.Indicator(
-                            state = pullRefreshState,
-                            isRefreshing = isFetching,
-                            containerColor = colors.surface,
-                            color = colors.brandAccent,
-                            modifier = Modifier.align(Alignment.TopCenter)
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth().weight(1f)
-                ) {
-                    LoadedNewsContent(cachedNews, fetchError)
-                }
+                LoadedNewsContent(cachedNews, fetchError, Modifier.weight(1f))
             }
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -183,12 +158,14 @@ private fun MainTopBar(
 ) {
     val colors = HappyDayTheme.colors
     val typography = HappyDayTheme.typography
-    val wakeUpTime = LocalTime.of(
-        settings.alarmHour.coerceIn(AppSettings.MIN_ALARM_HOUR, AppSettings.MAX_ALARM_HOUR),
-        settings.alarmMinute.coerceIn(0, 59)
-    ).format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))
-
     Column(Modifier.fillMaxWidth().background(colors.background).statusBarsPadding()) {
+        Text(
+            "Have a happy day!",
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            style = typography.headingLarge,
+            color = colors.textPrimary,
+            textAlign = TextAlign.Center
+        )
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -198,12 +175,9 @@ private fun MainTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                FlatToggleSwitch(
-                    checked = settings.alarmEnabled,
-                    onCheckedChange = onToggleAlarm
-                )
+                FlatToggleSwitch(checked = settings.alarmEnabled, onCheckedChange = onToggleAlarm)
                 Text(
-                    text = if (settings.alarmEnabled) "Wake-up time: $wakeUpTime" else "Alarm disabled",
+                    text = if (settings.alarmEnabled) "Wake-up time: ${settings.formattedAlarmTime()}" else "Alarm disabled",
                     style = typography.headingMedium,
                     color = if (settings.alarmEnabled) colors.brandAccent else colors.textSecondary,
                     maxLines = 1,
@@ -246,7 +220,7 @@ private fun EmptyNewsContent(
                 )
                 if (!fetchError.isNullOrBlank()) FlatSemanticBanner(fetchError, SemanticTone.ERROR)
                 FlatPrimaryButton(
-                    if (isFetching) "Fetching…" else "Fetch News",
+                    if (isFetching) "Loading…" else "Load News",
                     onFetchNewsClick,
                     enabled = !isFetching,
                     leadingIcon = FlatIcons.RefreshCw,
@@ -258,27 +232,34 @@ private fun EmptyNewsContent(
 }
 
 @Composable
-private fun LoadedNewsContent(payload: NewsPayload, fetchError: String?) {
+private fun LoadedNewsContent(
+    payload: NewsPayload,
+    fetchError: String?,
+    modifier: Modifier = Modifier
+) {
     val colors = HappyDayTheme.colors
     val typography = HappyDayTheme.typography
     LazyColumn(
-        Modifier.fillMaxSize(),
+        modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (!fetchError.isNullOrBlank()) item { FlatSemanticBanner(fetchError, SemanticTone.ERROR) }
         item {
             Text(
-                "Good News - ${payload.formattedDisplayDate()}",
-                style = typography.headingLarge,
+                "Good morning! Today is ${payload.formattedDisplayDate()}.",
+                modifier = Modifier.fillMaxWidth(),
+                style = typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                color = colors.textPrimary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                payload.morningNote,
+                modifier = Modifier.fillMaxWidth(),
+                style = typography.bodyLarge,
                 color = colors.textPrimary
             )
-            Spacer(Modifier.height(12.dp))
-            FlatCard {
-                Text("MORNING NOTE", style = typography.labelMono, color = colors.brandAccent)
-                Spacer(Modifier.height(8.dp))
-                Text(payload.morningNote, style = typography.bodyLarge, color = colors.textPrimary)
-            }
         }
         if (payload.items.isEmpty()) {
             item { Text("No additional news items in today's edition.", color = colors.textSecondary) }
@@ -325,7 +306,7 @@ private fun NewsItemCard(item: NewsItem) {
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        "zum Artikel",
+                        "Open article",
                         style = typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
                         color = colors.link
                     )
