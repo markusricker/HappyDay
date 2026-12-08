@@ -25,7 +25,7 @@ data class NewsPayload(
 
 @Serializable
 data class NewsItem(
-    val tag: String,
+    val tag: String = "",
     val headline: String,
     val summary: String,
     val source: String,
