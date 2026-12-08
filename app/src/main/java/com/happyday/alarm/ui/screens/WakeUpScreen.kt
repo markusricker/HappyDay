@@ -145,7 +145,13 @@ fun WakeUpScreen(
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(cachedNews.morningNote, style = typography.bodyLarge, color = colors.textPrimary)
+                    Text(
+                        cachedNews.morningNote,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = typography.bodyLarge,
+                        color = colors.textPrimary,
+                        textAlign = TextAlign.Center
+                    )
 
                     cachedNews.items.forEach { item ->
                         Spacer(Modifier.height(8.dp))

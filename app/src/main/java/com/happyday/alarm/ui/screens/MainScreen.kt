@@ -258,7 +258,8 @@ private fun LoadedNewsContent(
                 payload.morningNote,
                 modifier = Modifier.fillMaxWidth(),
                 style = typography.bodyLarge,
-                color = colors.textPrimary
+                color = colors.textPrimary,
+                textAlign = TextAlign.Center
             )
         }
         if (payload.items.isEmpty()) {
