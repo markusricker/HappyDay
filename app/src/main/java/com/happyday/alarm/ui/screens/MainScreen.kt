@@ -29,6 +29,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,20 +98,23 @@ fun MainScreen(
             if (cachedNews == null) {
                 EmptyNewsContent(isFetching, fetchError, onFetchNewsClick, Modifier.weight(1f))
             } else {
-                LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (!fetchError.isNullOrBlank()) item { FlatSemanticBanner(fetchError, SemanticTone.ERROR) }
-                    item {
-                        val typography = HappyDayTheme.typography
-                        Text("Good News - ${cachedNews.formattedDisplayDate()}", style = typography.headingLarge, color = colors.textPrimary)
-                        Spacer(Modifier.height(12.dp))
-                        FlatCard {
-                            Text("MORNING NOTE", style = typography.labelMono, color = colors.brandAccent)
-                            Spacer(Modifier.height(8.dp))
-                            Text(cachedNews.morningNote, style = typography.bodyLarge, color = colors.textPrimary)
-                        }
-                    }
-                    if (cachedNews.items.isEmpty()) item { Text("No additional news items in today's edition.", color = colors.textSecondary) }
-                    items(cachedNews.items, key = { "${it.tag}_${it.headline}_${it.link}" }) { NewsItemCard(it) }
+                val pullRefreshState = rememberPullToRefreshState()
+                PullToRefreshBox(
+                    isRefreshing = isFetching,
+                    onRefresh = onFetchNewsClick,
+                    state = pullRefreshState,
+                    indicator = {
+                        PullToRefreshDefaults.Indicator(
+                            state = pullRefreshState,
+                            isRefreshing = isFetching,
+                            containerColor = colors.surface,
+                            color = colors.brandAccent,
+                            modifier = Modifier.align(Alignment.TopCenter)
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                ) {
+                    LoadedNewsContent(cachedNews, fetchError)
                 }
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -123,16 +129,27 @@ fun MainScreen(
 private fun MainTopBar(settings: AppSettings, onToggleAlarm: (Boolean) -> Unit, onOpenSettings: () -> Unit) {
     val colors = HappyDayTheme.colors
     val typography = HappyDayTheme.typography
-    Row(
-        Modifier.fillMaxWidth().background(colors.background).statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text("Alarm: ${settings.formattedAlarmTime()}", style = typography.headingMedium,
-            color = if (settings.alarmEnabled) colors.brandAccent else colors.textSecondary,
-            modifier = Modifier.weight(1f))
-        FlatToggleSwitch(settings.alarmEnabled, onToggleAlarm)
-        FlatIconButton(FlatIcons.Settings, "Open Settings", onOpenSettings)
+    Column(Modifier.fillMaxWidth().background(colors.background).statusBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "Alarm: ${settings.formattedAlarmTime()}",
+                style = typography.headingMedium,
+                color = if (settings.alarmEnabled) colors.brandAccent else colors.textSecondary,
+                modifier = Modifier.weight(1f)
+            )
+            FlatToggleSwitch(checked = settings.alarmEnabled, onCheckedChange = onToggleAlarm)
+            Text(
+                text = if (settings.alarmEnabled) "Alarm active" else "Alarm off",
+                style = typography.headingCard,
+                color = if (settings.alarmEnabled) colors.brandAccent else colors.textSecondary
+            )
+            FlatIconButton(FlatIcons.Settings, "Open Settings", onOpenSettings)
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
     }
 }
 
@@ -150,6 +167,26 @@ private fun EmptyNewsContent(isFetching: Boolean, fetchError: String?, onFetchNe
                 FlatPrimaryButton(if (isFetching) "Fetching…" else "Fetch News", onFetchNewsClick, enabled = !isFetching, leadingIcon = FlatIcons.RefreshCw, modifier = Modifier.fillMaxWidth())
             }
         }
+    }
+}
+
+@Composable
+private fun LoadedNewsContent(payload: NewsPayload, fetchError: String?) {
+    val colors = HappyDayTheme.colors
+    val typography = HappyDayTheme.typography
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (!fetchError.isNullOrBlank()) item { FlatSemanticBanner(fetchError, SemanticTone.ERROR) }
+        item {
+            Text("Good News - ${payload.formattedDisplayDate()}", style = typography.headingLarge, color = colors.textPrimary)
+            Spacer(Modifier.height(12.dp))
+            FlatCard {
+                Text("MORNING NOTE", style = typography.labelMono, color = colors.brandAccent)
+                Spacer(Modifier.height(8.dp))
+                Text(payload.morningNote, style = typography.bodyLarge, color = colors.textPrimary)
+            }
+        }
+        if (payload.items.isEmpty()) item { Text("No additional news items in today's edition.", color = colors.textSecondary) }
+        items(payload.items, key = { "${it.tag}_${it.headline}_${it.link}" }) { NewsItemCard(it) }
     }
 }
 
