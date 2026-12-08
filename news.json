@@ -1,42 +1,42 @@
 {
   "date": "2026-12-08",
-  "morning_note": "Wishing you a hopeful and productive day ahead.",
+  "morning_note": "May today bring you moments of discovery and connection with the natural world. As we learn more about protecting vulnerable species and healing ecosystems, let us carry that care forward into our actions.",
   "items": [
     {
-      "headline": "Seoul sees return of otters to rehabilitated urban creek habitats",
-      "summary": "Eurasian otters, once considered locally extinct in Seoul due to habitat destruction and pollution, have returned to the city's Seongnae Creek. Residents regularly spot families of otters along the Han River tributary, marking significant ecological recovery in this metropolitan area of nine million people. The species' comeback follows decades of water quality improvements and habitat protection efforts.",
+      "headline": "Seoul sees return of otters after habitat rehabilitation efforts",
+      "summary": "Eurasian otters, once considered extinct in Seoul, have begun reappearing in the South Korean capital's waterways following decades of habitat restoration and water quality improvements. Residents and conservationists have documented increasing sightings of these endangered mammals along the Han River and its tributaries, marking significant progress for urban wildlife recovery.",
       "source": "Mongabay",
       "link": "https://news.mongabay.com/2026/12/seoul-welcomes-back-growing-number-of-otters-after-habitat-rehabilitation/"
     },
     {
-      "headline": "Marigolds identified as sustainable source of plant-based protein",
-      "summary": "Researchers have discovered that common marigold flowers contain substantial amounts of heat-resistant proteins suitable for food applications. The flowers' exceptional stability, flavor enhancement properties, and texture-improving capabilities could transform agricultural waste into valuable protein ingredients for sustainable food production, addressing growing demand for alternative protein sources.",
-      "source": "ScienceDaily",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261201200740.htm"
-    },
-    {
-      "headline": "Natural antibiotic discovered that safely neutralizes dangerous fungal infections",
-      "summary": "Scientists have identified gladiolin, a compound produced by soil bacteria, that effectively disarms Candida albicans without killing the fungus. The antibiotic forces the pathogen to exhaust its glucose reserves, reverting it to a harmless form. Additionally, gladiolin enhances the effectiveness of existing antifungals, potentially allowing for reduced dosing and decreased side effects for patients treating serious fungal infections.",
+      "headline": "Natural antibiotic discovered that disarms dangerous fungus without killing it",
+      "summary": "Researchers identified gladiolin, a bacterial compound that safely neutralizes the virulence of Candida albicans by depleting its glucose stores, forcing it into a harmless state. The substance also enhances existing antifungal drugs, potentially allowing for reduced dosage and toxicity while combating drug-resistant fungal infections.",
       "source": "ScienceDaily",
       "link": "https://www.sciencedaily.com/releases/2026/12/261201200732.htm"
     },
     {
-      "headline": "Diabetes drug shows unexpected cardiovascular protective benefits",
-      "summary": "Clinical studies reveal that sotagliflozin, an FDA-approved medication for type 2 diabetes, significantly reduces blood clot formation by suppressing excessive platelet activation. Research demonstrated approximately 60% reduction in thrombosis risk in mouse models, suggesting potential broader applications for preventing heart attacks and strokes beyond its original diabetic indications.",
+      "headline": "Marigolds identified as unexpected sustainable protein source",
+      "summary": "Common marigold flowers possess exceptional heat stability and functional properties suitable for food applications, transforming agricultural waste into nutritious ingredients. Their proteins enhance texture and flavor in various foods while supporting circular economy principles in agriculture.",
+      "source": "ScienceDaily",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261201200740.htm"
+    },
+    {
+      "headline": "NASA releases first images from Roman Space Telescope",
+      "summary": "The Nancy Grace Roman Space Telescope has transmitted its initial observational data, capturing detailed views of distant celestial objects. These images will advance understanding of dark matter, dark energy, and exoplanets throughout its operational mission, expanding humanity's knowledge of the universe's structure and evolution.",
+      "source": "BBC News",
+      "link": "https://www.bbc.co.uk/news/articles/cq782zn2p104o"
+    },
+    {
+      "headline": "Stretched diamonds enable precise quantum sensing",
+      "summary": "Scientists demonstrated that applying mechanical strain to diamond crystals containing nitrogen-vacancy centers allows control over their optical properties. This breakthrough enables creation of highly sensitive quantum sensors capable of detecting magnetic fields and temperature variations at unprecedented precision levels for medical diagnostics and scientific research.",
+      "source": "ScienceDaily",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261202080928.htm"
+    },
+    {
+      "headline": "Diabetes drug shows cardiovascular protective benefits",
+      "summary": "Clinical studies indicate that sotagliflozin reduces platelet hyperactivation by approximately 60%, decreasing thrombotic events independent of glycemic control. This dual-action mechanism distinguishes it from conventional diabetes medications and offers additional cardiovascular risk reduction for patients with type 2 diabetes.",
       "source": "ScienceDaily",
       "link": "https://www.sciencedaily.com/releases/2026/12/261201010143.htm"
-    },
-    {
-      "headline": "Experimental mRNA vaccine demonstrates promising results against pediatric cancer",
-      "summary": "Preliminary trials show a novel mRNA-based therapeutic vaccine achieved 70% tumor reduction in neuroblastoma, a challenging childhood malignancy. The personalized approach targets specific tumor antigens and could represent a breakthrough treatment option for children with advanced-stage cancers that currently have limited therapeutic options.",
-      "source": "ScienceDaily",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261201005928.htm"
-    },
-    {
-      "headline": "Multilingual choir programs enhance language acquisition and social integration",
-      "summary": "Research from Uniarts Helsinki demonstrates that combining language learning with choral singing significantly improves participants' linguistic confidence and social cohesion. The integrated approach particularly benefits immigrants and minority populations, creating accessible pathways to community engagement and active citizenship through culturally meaningful musical activities.",
-      "source": "Phys.org",
-      "link": "https://phys.org/news/2026-12-multilingual-choirs-foster-language-social.html"
     }
   ]
 }
