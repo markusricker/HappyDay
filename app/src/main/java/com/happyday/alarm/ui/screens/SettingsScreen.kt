@@ -75,6 +75,7 @@ fun SettingsScreen(
     onDeleteMp3File: (String) -> Unit,
     onMaxVolumeChange: (Float) -> Unit,
     onSaveGitHubUrl: (String) -> Unit,
+    onReloadNews: () -> Unit,
     onTriggerTestAlarm: () -> Unit
 ) {
     val colors = HappyDayTheme.colors
@@ -83,6 +84,7 @@ fun SettingsScreen(
     var urlInput by remember(settings.githubJsonUrl) { mutableStateOf(settings.githubJsonUrl) }
     var urlFocused by remember { mutableStateOf(false) }
     var urlSaved by remember { mutableStateOf(false) }
+    var developerToolsExpanded by remember { mutableStateOf(false) }
     var countdown by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(countdown) {
@@ -203,53 +205,90 @@ fun SettingsScreen(
             }
 
             FlatCard {
-                Text("NEWS SOURCE", style = typography.labelMono, color = colors.brandAccent)
-                Spacer(Modifier.height(8.dp))
-                Text("GitHub JSON URL", style = typography.headingCard, color = colors.textPrimary)
-                Spacer(Modifier.height(10.dp))
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(colors.background)
-                    .border(if (urlFocused) 2.dp else 1.dp, if (urlFocused) colors.brandAccent else colors.border,
-                        RoundedCornerShape(10.dp)).padding(12.dp)) {
-                    BasicTextField(urlInput, { urlInput = it; urlSaved = false },
-                        textStyle = typography.bodySmall.copy(color = colors.textPrimary),
-                        cursorBrush = SolidColor(colors.brandAccent), modifier = Modifier.fillMaxWidth()
-                            .onFocusChanged { urlFocused = it.isFocused })
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Button) { developerToolsExpanded = !developerToolsExpanded }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("DEVELOPER TOOLS", style = typography.labelMono, color = colors.brandAccent)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            if (developerToolsExpanded) "News source and testing options" else "Advanced options",
+                            style = typography.bodySmall,
+                            color = colors.textSecondary
+                        )
+                    }
+                    Text(
+                        if (developerToolsExpanded) "−" else "+",
+                        style = typography.headingMedium,
+                        color = colors.brandAccent
+                    )
                 }
-                val converted = GitHubUrlUtils.normalizeToRawUrl(urlInput)
-                if (converted.isNotBlank() && converted != urlInput.trim()) {
-                    Spacer(Modifier.height(8.dp))
-                    Text("Raw URL: $converted", style = typography.bodySmall, color = colors.link)
-                }
-                if (urlSaved) {
-                    Spacer(Modifier.height(8.dp))
-                    FlatSemanticBanner("GitHub JSON URL saved.", SemanticTone.SUCCESS)
-                }
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FlatSecondaryButton("Reset Default", {
-                        urlInput = AppSettings.DEFAULT_GITHUB_JSON_URL
-                        onSaveGitHubUrl(urlInput)
-                        urlSaved = true
-                    }, modifier = Modifier.weight(1f))
-                    FlatPrimaryButton("Save URL", {
-                        urlInput = GitHubUrlUtils.normalizeToRawUrl(urlInput).ifBlank { AppSettings.DEFAULT_GITHUB_JSON_URL }
-                        onSaveGitHubUrl(urlInput)
-                        urlSaved = true
-                    }, modifier = Modifier.weight(1f))
-                }
-            }
 
-            FlatCard {
-                Text("VERIFICATION", style = typography.labelMono, color = colors.brandAccent)
-                Spacer(Modifier.height(8.dp))
-                Text("Test Wake-Up Experience", style = typography.headingCard, color = colors.textPrimary)
-                Spacer(Modifier.height(12.dp))
-                FlatPrimaryButton(
-                    text = if (countdown > 0) "Alarm in ${countdown}s… (tap to cancel)" else "Test Alarm in 3 seconds",
-                    onClick = { if (countdown > 0) countdown = 0 else countdown = 3 },
-                    leadingIcon = FlatIcons.Volume2,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                if (developerToolsExpanded) {
+                    Spacer(Modifier.height(16.dp))
+                    Text("NEWS SOURCE", style = typography.labelMono, color = colors.brandAccent)
+                    Spacer(Modifier.height(8.dp))
+                    Text("GitHub JSON URL", style = typography.headingCard, color = colors.textPrimary)
+                    Spacer(Modifier.height(10.dp))
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(colors.background)
+                        .border(if (urlFocused) 2.dp else 1.dp, if (urlFocused) colors.brandAccent else colors.border,
+                            RoundedCornerShape(10.dp)).padding(12.dp)) {
+                        BasicTextField(urlInput, { urlInput = it; urlSaved = false },
+                            textStyle = typography.bodySmall.copy(color = colors.textPrimary),
+                            cursorBrush = SolidColor(colors.brandAccent), modifier = Modifier.fillMaxWidth()
+                                .onFocusChanged { urlFocused = it.isFocused })
+                    }
+                    val converted = GitHubUrlUtils.normalizeToRawUrl(urlInput)
+                    if (converted.isNotBlank() && converted != urlInput.trim()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text("Raw URL: $converted", style = typography.bodySmall, color = colors.link)
+                    }
+                    if (urlSaved) {
+                        Spacer(Modifier.height(8.dp))
+                        FlatSemanticBanner("GitHub JSON URL saved.", SemanticTone.SUCCESS)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlatSecondaryButton("Reset Default", {
+                            urlInput = AppSettings.DEFAULT_GITHUB_JSON_URL
+                            onSaveGitHubUrl(urlInput)
+                            urlSaved = true
+                        }, modifier = Modifier.weight(1f))
+                        FlatPrimaryButton("Save URL", {
+                            urlInput = GitHubUrlUtils.normalizeToRawUrl(urlInput).ifBlank { AppSettings.DEFAULT_GITHUB_JSON_URL }
+                            onSaveGitHubUrl(urlInput)
+                            urlSaved = true
+                        }, modifier = Modifier.weight(1f))
+                    }
+
+                    Spacer(Modifier.height(20.dp))
+                    Text("TESTING", style = typography.labelMono, color = colors.brandAccent)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Test Wake-Up Experience", style = typography.headingCard, color = colors.textPrimary)
+                    Spacer(Modifier.height(12.dp))
+                    FlatPrimaryButton(
+                        text = if (countdown > 0) "Alarm in ${countdown}s… (tap to cancel)" else "Test Alarm in 3 seconds",
+                        onClick = { if (countdown > 0) countdown = 0 else countdown = 3 },
+                        leadingIcon = FlatIcons.Volume2,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(Modifier.height(20.dp))
+                    Text("NEWS", style = typography.labelMono, color = colors.brandAccent)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Manually download the latest news file, even if news is already displayed.",
+                        style = typography.bodySmall, color = colors.textSecondary)
+                    Spacer(Modifier.height(12.dp))
+                    FlatSecondaryButton(
+                        text = "Reload news.json now",
+                        onClick = onReloadNews,
+                        leadingIcon = FlatIcons.RefreshCw,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
