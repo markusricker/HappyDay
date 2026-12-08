@@ -134,7 +134,7 @@ fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    "Created with Google AI Studio",
+                    "Created with Google AI Studio, GitHub Copilot and Google Gemini",
                     style = HappyDayTheme.typography.bodySmall.copy(fontSize = 10.sp),
                     color = colors.textSecondary.copy(alpha = .7f),
                     textAlign = TextAlign.Center

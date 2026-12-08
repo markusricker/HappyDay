@@ -4,23 +4,25 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Friendly circular face mark from the supplied image. -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,32 A22,22 0 1,1 53.99,32 Z"
-        android:strokeWidth="4.5"
-        android:strokeColor="#FF6B35"
+        android:pathData="M81,58 A27,27 0 1,1 27,58 A27,27 0 1,1 81,58"
+        android:strokeWidth="6.5"
+        android:strokeColor="#F05B3A"
         android:strokeLineCap="round" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,42 L54,54 L63,59"
-        android:strokeWidth="4.5"
-        android:strokeColor="#F3F6F8"
+        android:pathData="M22,27 C32,21 42,19 48,20 M60,20 C70,19 80,21 86,27"
+        android:strokeWidth="5.5"
+        android:strokeColor="#F05B3A"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M34,27 L27,34 M74,27 L81,34"
-        android:strokeWidth="4.5"
-        android:strokeColor="#FF6B35"
-        android:strokeLineCap="round" />
+        android:pathData="M39,62 C48,64 59,62 69,57"
+        android:strokeWidth="7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>
