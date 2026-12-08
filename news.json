@@ -1,30 +1,42 @@
 {
   "date": "2026-12-08",
-  "morning_note": "Several encouraging developments this morning point toward improved access to healthcare and renewable energy infrastructure.",
+  "morning_note": "Several meaningful advances emerge today across medicine, ecology, and space exploration.",
   "items": [
     {
-      "headline": "Malaria vaccine shows strong efficacy in expanded field trials",
-      "summary": "Clinical trials across three African nations indicate a new malaria vaccine candidate provides approximately 75% protection against severe cases in children under five. Regulatory review has begun, potentially offering broader defense against a disease that kills hundreds of thousands annually.",
-      "source": "WHO Global Health Bulletin",
-      "link": "https://www.who.int/news/item/2026-12-07-malaria-vaccine-trial-results-promise-broad-protection"
+      "headline": "Breakthrough mRNA vaccine reduces childhood cancer tumor size by 70 percent",
+      "summary": "Preclinical trials demonstrate that an experimental mRNA vaccine decreased neuroblastoma tumor size by 70 percent and delayed tumor progression. This novel approach could enable more effective treatment options for difficult-to-treat pediatric cancers, offering renewed hope for children facing these aggressive diseases.",
+      "source": "ScienceDaily",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261201005928.htm"
     },
     {
-      "headline": "Offshore wind farm begins supplying power to coastal communities",
-      "summary": "The first phase of a major offshore wind installation off the coast of Vietnam started delivering electricity to nearby municipalities yesterday. The project will eventually provide clean power for over half a million households while displacing coal-fired generation in the region.",
-      "source": "Reuters Energy",
-      "link": "https://www.reuters.com/business/energy/vietnam-offshore-wind-project-begins-operation-2026-12-07/"
+      "headline": "Natural antibiotic disarms deadly fungus without killing it",
+      "summary": "Researchers identified that gladiolin, a naturally occurring bacterial compound, can disable the pathogenic behavior of Candida albicans by tricking the fungus into depleting its glucose reserves. This forces the organism into a less harmful state while simultaneously enhancing the effectiveness of existing antifungal medications, potentially reducing the need for toxic treatment dosages.",
+      "source": "ScienceDaily",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261201200732.htm"
     },
     {
-      "headline": "International agreement establishes protected corridor for migratory species",
-      "summary": "Eleven countries signed a framework treaty creating a transboundary conservation area spanning critical habitat for several endangered bird species. The agreement includes funding mechanisms for local communities who will manage the protected zones.",
-      "source": "UN Environment Programme",
-      "link": "https://www.unep.org/news-and-stories/story/international-agreement-create-migratory-species-corridor"
+      "headline": "Diabetes drug demonstrates unexpected cardiovascular protection",
+      "summary": "Scientists discovered that sotagliflozin, an FDA-approved medication for diabetes management, significantly reduces blood clot formation by suppressing platelet hyperactivation. In mouse studies, the drug lowered clot risk by approximately 60 percent through mechanisms distinct from other commonly prescribed diabetes treatments, suggesting potential benefits for preventing heart attacks and strokes.",
+      "source": "ScienceDaily",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261201010143.htm"
     },
     {
-      "headline": "Breakthrough in solid-state electrolyte extends electric vehicle range projections",
-      "summary": "Materials scientists developed a stable solid-electrolyte formulation that maintains conductivity across wider temperature ranges. Early testing suggests EVs using the material could achieve 600+ mile ranges while improving safety through non-flammable chemistry.",
-      "source": "Nature Materials Journal",
-      "link": "https://www.nature.com/articles/s41563-026-01985-z"
+      "headline": "Seoul's urban streams welcome returning otter populations",
+      "summary": "Eurasian otters have reestablished themselves in Seoul's waterways following extensive habitat rehabilitation efforts. Once considered locally extinct due to pollution and habitat destruction, multiple otter sightings now occur regularly in the capital's restored creeks, marking significant ecological recovery and demonstrating successful urban rewilding initiatives.",
+      "source": "Mongabay",
+      "link": "https://news.mongabay.com/2026/12/seoul-welcomes-back-growing-number-of-otters-after-habitat-rehabilitation/"
+    },
+    {
+      "headline": "Marigold flowers identified as sustainable protein source",
+      "summary": "Common marigolds contain substantial protein content alongside heat-resistant properties and flavor-enhancing characteristics. Converting typically discarded ornamental flowers into edible ingredients could provide an environmentally sustainable alternative protein source while addressing food waste and security concerns.",
+      "source": "ScienceDaily",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261201200740.htm"
+    },
+    {
+      "headline": "Diamond imperfections unlocked for quantum sensing applications",
+      "summary": "Researchers demonstrated that applying mechanical strain to diamond crystal structures containing nitrogen-vacancy centers systematically alters their optical properties. This controllable manipulation enables precise calibration of these atomic-scale defects for ultra-sensitive quantum measurements, advancing practical quantum sensor technologies.",
+      "source": "ScienceDaily",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261202080928.htm"
     }
   ]
 }
