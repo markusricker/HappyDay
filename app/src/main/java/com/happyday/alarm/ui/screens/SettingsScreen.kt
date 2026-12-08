@@ -22,10 +22,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.happyday.alarm.BuildConfig
 import com.happyday.alarm.data.local.AlarmSoundFile
 import com.happyday.alarm.data.model.AppSettings
 import com.happyday.alarm.data.model.ThemeMode
@@ -102,11 +103,13 @@ fun SettingsScreen(
             Column(Modifier.fillMaxWidth().background(colors.background).statusBarsPadding()) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     FlatIconButton(FlatIcons.ArrowLeft, "Back", onBack)
+                    Spacer(Modifier.width(12.dp))
                     Text("Settings", style = typography.headingLarge, color = colors.textPrimary)
+                    Spacer(Modifier.weight(1f))
+                    Text("v${BuildConfig.VERSION_NAME}", style = typography.bodySmall, color = colors.textSecondary)
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
             }
@@ -158,7 +161,7 @@ fun SettingsScreen(
                     }
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("24-hour system time · Earliest alarm: 05:00", style = typography.bodySmall, color = colors.textSecondary)
+                Text("Android 24-hour time picker · Earliest alarm: 05:00", style = typography.bodySmall, color = colors.textSecondary)
             }
 
             FlatCard {
