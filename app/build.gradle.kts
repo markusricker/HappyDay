@@ -13,8 +13,9 @@ android {
         applicationId = "com.happyday.alarm"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = providers.environmentVariable("GITHUB_RUN_NUMBER")
+            .orNull?.toIntOrNull() ?: 1
+        versionName = "1.0.${providers.environmentVariable("GITHUB_RUN_NUMBER").orNull ?: "0"}"
 
         vectorDrawables {
             useSupportLibrary = true

@@ -75,6 +75,32 @@ class MainActivity : ComponentActivity() {
                 mutableStateOf(checkFullScreenIntentPermission())
             }
 
+            val reloadNews: () -> Unit = {
+                if (!isFetching) {
+                    scope.launch {
+                        isFetching = true
+                        fetchError = null
+                        try {
+                            val currentSettings = app.settingsRepository.getCurrentSettings()
+                            when (val result = app.gitHubNewsFetcher.fetchNews(currentSettings.githubJsonUrl)) {
+                                is NewsFetchResult.Success -> {
+                                    app.newsCacheRepository.saveValidNews(result.rawJson, result.payload)
+                                    fetchError = null
+                                }
+                                is NewsFetchResult.Failure -> {
+                                    fetchError = result.message
+                                }
+                            }
+                        } catch (error: Exception) {
+                            fetchError = error.localizedMessage?.takeIf { it.isNotBlank() }
+                                ?: "Unable to load news. Please try again."
+                        } finally {
+                            isFetching = false
+                        }
+                    }
+                }
+            }
+
             val notificationPermissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission()
             ) { granted ->
@@ -132,33 +158,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             },
-                            onFetchNewsClick = {
-                                if (!isFetching) {
-                                    scope.launch {
-                                        isFetching = true
-                                        fetchError = null
-                                        val currentSettings =
-                                            app.settingsRepository.getCurrentSettings()
-                                        when (
-                                            val result = app.gitHubNewsFetcher.fetchNews(
-                                                currentSettings.githubJsonUrl
-                                            )
-                                        ) {
-                                            is NewsFetchResult.Success -> {
-                                                app.newsCacheRepository.saveValidNews(
-                                                    result.rawJson,
-                                                    result.payload
-                                                )
-                                                fetchError = null
-                                            }
-                                            is NewsFetchResult.Failure -> {
-                                                fetchError = result.message
-                                            }
-                                        }
-                                        isFetching = false
-                                    }
-                                }
-                            },
+                            onFetchNewsClick = reloadNews,
                             onOpenSettings = {
                                 soundFeedback = null
                                 app.alarmSoundRepository.refreshList()
@@ -224,7 +224,7 @@ class MainActivity : ComponentActivity() {
                                     }.onFailure { error ->
                                         soundFeedback =
                                             (error.message ?: "Failed to import MP3") to
-                                            SemanticTone.ERROR
+                                                SemanticTone.ERROR
                                     }
                                 }
                             },
@@ -249,6 +249,7 @@ class MainActivity : ComponentActivity() {
                                     app.settingsRepository.setGitHubJsonUrl(newUrl)
                                 }
                             },
+                            onReloadNews = reloadNews,
                             onTriggerTestAlarm = {
                                 app.alarmScheduler.scheduleTestAlarmIn3Seconds()
                             }
