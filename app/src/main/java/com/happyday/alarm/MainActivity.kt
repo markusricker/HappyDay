@@ -35,10 +35,7 @@ import com.happyday.alarm.ui.screens.SettingsScreen
 import com.happyday.alarm.ui.theme.HappyDayTheme
 import kotlinx.coroutines.launch
 
-private enum class AppRoute {
-    MAIN,
-    SETTINGS
-}
+private enum class AppRoute { MAIN, SETTINGS }
 
 class MainActivity : ComponentActivity() {
 
@@ -50,9 +47,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val scope = rememberCoroutineScope()
-            val settings by app.settingsRepository.settingsFlow.collectAsState(
-                initial = AppSettings()
-            )
+            val settings by app.settingsRepository.settingsFlow.collectAsState(initial = AppSettings())
             val cachedNews by app.newsCacheRepository.cachedNews.collectAsState()
             val isTtsSpeaking by app.newsTtsManager.isSpeaking.collectAsState()
             val mp3Files by app.alarmSoundRepository.alarmFiles.collectAsState()
@@ -60,20 +55,11 @@ class MainActivity : ComponentActivity() {
             var currentRoute by remember { mutableStateOf(AppRoute.MAIN) }
             var isFetching by remember { mutableStateOf(false) }
             var fetchError by remember { mutableStateOf<String?>(null) }
+            var soundFeedback by remember { mutableStateOf<Pair<String, SemanticTone>?>(null) }
 
-            var soundFeedback by remember {
-                mutableStateOf<Pair<String, SemanticTone>?>(null)
-            }
-
-            var hasNotificationPermission by remember {
-                mutableStateOf(checkNotificationPermission())
-            }
-            var canScheduleExact by remember {
-                mutableStateOf(app.alarmScheduler.canScheduleExactAlarms())
-            }
-            var canUseFullScreenIntent by remember {
-                mutableStateOf(checkFullScreenIntentPermission())
-            }
+            var hasNotificationPermission by remember { mutableStateOf(checkNotificationPermission()) }
+            var canScheduleExact by remember { mutableStateOf(app.alarmScheduler.canScheduleExactAlarms()) }
+            var canUseFullScreenIntent by remember { mutableStateOf(checkFullScreenIntentPermission()) }
 
             val reloadNews: () -> Unit = {
                 if (!isFetching) {
@@ -87,9 +73,7 @@ class MainActivity : ComponentActivity() {
                                     app.newsCacheRepository.saveValidNews(result.rawJson, result.payload)
                                     fetchError = null
                                 }
-                                is NewsFetchResult.Failure -> {
-                                    fetchError = result.message
-                                }
+                                is NewsFetchResult.Failure -> fetchError = result.message
                             }
                         } catch (error: Exception) {
                             fetchError = error.localizedMessage?.takeIf { it.isNotBlank() }
@@ -101,11 +85,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            val speakNews: () -> Unit = {
+                cachedNews?.let(app.newsTtsManager::speakNews)
+            }
+
             val notificationPermissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission()
-            ) { granted ->
-                hasNotificationPermission = granted
-            }
+            ) { granted -> hasNotificationPermission = granted }
 
             val lifecycleOwner = LocalLifecycleOwner.current
             DisposableEffect(lifecycleOwner) {
@@ -118,16 +104,12 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 lifecycleOwner.lifecycle.addObserver(observer)
-                onDispose {
-                    lifecycleOwner.lifecycle.removeObserver(observer)
-                }
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
             }
 
             LaunchedEffect(Unit) {
                 app.alarmScheduler.syncAlarmWithSettings()
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    !hasNotificationPermission
-                ) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
@@ -148,14 +130,8 @@ class MainActivity : ComponentActivity() {
                                 scope.launch {
                                     app.settingsRepository.setAlarmEnabled(enabled)
                                     val latest = app.settingsRepository.getCurrentSettings()
-                                    if (enabled) {
-                                        app.alarmScheduler.scheduleDailyAlarm(
-                                            latest.alarmHour,
-                                            latest.alarmMinute
-                                        )
-                                    } else {
-                                        app.alarmScheduler.cancelDailyAlarm()
-                                    }
+                                    if (enabled) app.alarmScheduler.scheduleDailyAlarm(latest.alarmHour, latest.alarmMinute)
+                                    else app.alarmScheduler.cancelDailyAlarm()
                                 }
                             },
                             onFetchNewsClick = reloadNews,
@@ -164,95 +140,56 @@ class MainActivity : ComponentActivity() {
                                 app.alarmSoundRepository.refreshList()
                                 currentRoute = AppRoute.SETTINGS
                             },
-                            onStopTts = {
-                                app.newsTtsManager.stop()
-                            },
+                            onStopTts = app.newsTtsManager::stop,
+                            onSpeakNews = speakNews,
                             onRequestNotificationPermission = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    notificationPermissionLauncher.launch(
-                                        Manifest.permission.POST_NOTIFICATIONS
-                                    )
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                 }
                             },
-                            onRequestExactAlarmPermission = {
-                                openExactAlarmSettings()
-                            },
-                            onRequestFullScreenIntentPermission = {
-                                openFullScreenIntentSettings()
-                            }
+                            onRequestExactAlarmPermission = ::openExactAlarmSettings,
+                            onRequestFullScreenIntentPermission = ::openFullScreenIntentSettings
                         )
                     }
-
                     AppRoute.SETTINGS -> {
-                        BackHandler {
-                            currentRoute = AppRoute.MAIN
-                        }
+                        BackHandler { currentRoute = AppRoute.MAIN }
                         SettingsScreen(
                             settings = settings,
                             mp3Files = mp3Files,
                             soundFeedback = soundFeedback,
                             onBack = { currentRoute = AppRoute.MAIN },
-                            onSelectTheme = { mode ->
-                                scope.launch {
-                                    app.settingsRepository.setThemeMode(mode)
-                                }
-                            },
+                            onSelectTheme = { mode -> scope.launch { app.settingsRepository.setThemeMode(mode) } },
                             onSelectAlarmTime = { hour, minute ->
                                 scope.launch {
                                     app.settingsRepository.setAlarmTime(hour, minute)
                                     val latest = app.settingsRepository.getCurrentSettings()
-                                    if (latest.alarmEnabled) {
-                                        app.alarmScheduler.scheduleDailyAlarm(
-                                            latest.alarmHour,
-                                            latest.alarmMinute
-                                        )
-                                    }
+                                    if (latest.alarmEnabled) app.alarmScheduler.scheduleDailyAlarm(latest.alarmHour, latest.alarmMinute)
                                 }
                             },
-                            onSelectAlarmFile = { fileName ->
-                                scope.launch {
-                                    app.settingsRepository.setSelectedAlarmFile(fileName)
-                                }
-                            },
+                            onSelectAlarmFile = { fileName -> scope.launch { app.settingsRepository.setSelectedAlarmFile(fileName) } },
                             onImportMp3Uri = { uri ->
                                 scope.launch {
-                                    val importResult = app.alarmSoundRepository.importMp3FromUri(uri)
-                                    importResult.onSuccess { importedFileName ->
-                                        app.settingsRepository.setSelectedAlarmFile(importedFileName)
-                                        soundFeedback = "Imported and selected $importedFileName" to
-                                            SemanticTone.SUCCESS
+                                    val result = app.alarmSoundRepository.importMp3FromUri(uri)
+                                    result.onSuccess { imported ->
+                                        app.settingsRepository.setSelectedAlarmFile(imported)
+                                        soundFeedback = "Imported and selected $imported" to SemanticTone.SUCCESS
                                     }.onFailure { error ->
-                                        soundFeedback =
-                                            (error.message ?: "Failed to import MP3") to
-                                                SemanticTone.ERROR
+                                        soundFeedback = (error.message ?: "Failed to import MP3") to SemanticTone.ERROR
                                     }
                                 }
                             },
                             onDeleteMp3File = { fileName ->
                                 scope.launch {
-                                    val deleted = app.alarmSoundRepository.deleteMp3File(fileName)
-                                    if (deleted) {
-                                        if (settings.selectedAlarmFileName == fileName) {
-                                            app.settingsRepository.setSelectedAlarmFile(null)
-                                        }
+                                    if (app.alarmSoundRepository.deleteMp3File(fileName)) {
+                                        if (settings.selectedAlarmFileName == fileName) app.settingsRepository.setSelectedAlarmFile(null)
                                         soundFeedback = "Removed $fileName" to SemanticTone.WARNING
                                     }
                                 }
                             },
-                            onMaxVolumeChange = { volume ->
-                                scope.launch {
-                                    app.settingsRepository.setMaxVolumePercent(volume)
-                                }
-                            },
-                            onSaveGitHubUrl = { newUrl ->
-                                scope.launch {
-                                    app.settingsRepository.setGitHubJsonUrl(newUrl)
-                                }
-                            },
+                            onMaxVolumeChange = { volume -> scope.launch { app.settingsRepository.setMaxVolumePercent(volume) } },
+                            onSaveGitHubUrl = { newUrl -> scope.launch { app.settingsRepository.setGitHubJsonUrl(newUrl) } },
                             onReloadNews = reloadNews,
-                            onTriggerTestAlarm = {
-                                app.alarmScheduler.scheduleTestAlarmIn3Seconds()
-                            }
+                            onTriggerTestAlarm = { app.alarmScheduler.scheduleTestAlarmIn3Seconds() }
                         )
                     }
                 }
@@ -260,39 +197,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun checkNotificationPermission(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-        } else {
-            true
-        }
-    }
+    private fun checkNotificationPermission(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    } else true
 
-    private fun checkFullScreenIntentPermission(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.canUseFullScreenIntent()
-        } else {
-            true
-        }
-    }
+    private fun checkFullScreenIntentPermission(): Boolean = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).canUseFullScreenIntent()
+    } else true
 
     private fun openExactAlarmSettings() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                startActivity(
-                    Intent(
-                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                        Uri.parse("package:$packageName")
-                    )
-                )
+                startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
             } catch (_: Exception) {
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.parse("package:$packageName")
-                })
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
             }
         }
     }
@@ -300,16 +218,9 @@ class MainActivity : ComponentActivity() {
     private fun openFullScreenIntentSettings() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             try {
-                startActivity(
-                    Intent(
-                        Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                        Uri.parse("package:$packageName")
-                    )
-                )
+                startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
             } catch (_: Exception) {
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.parse("package:$packageName")
-                })
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
             }
         }
     }

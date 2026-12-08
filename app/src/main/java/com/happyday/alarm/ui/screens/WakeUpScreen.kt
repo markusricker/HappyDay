@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.happyday.alarm.data.model.NewsPayload
 import com.happyday.alarm.ui.components.FlatCard
@@ -64,168 +66,112 @@ fun WakeUpScreen(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.background)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(24.dp),
+        modifier = Modifier.fillMaxSize().background(colors.background)
+            .statusBarsPadding().navigationBarsPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (!isReadingNews) {
-            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = "Have a happy day!",
+                modifier = Modifier.fillMaxWidth(),
+                style = typography.headingLarge,
+                color = colors.textPrimary,
+                textAlign = TextAlign.Center
+            )
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            Spacer(Modifier.weight(1f))
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(colors.surface)
-                        .border(1.dp, colors.border, RoundedCornerShape(16.dp)),
+                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(16.dp))
+                        .background(colors.surface).border(1.dp, colors.border, RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = FlatIcons.Sun,
-                        contentDescription = null,
-                        tint = colors.brandAccent,
-                        modifier = Modifier.size(30.dp)
-                    )
+                    Icon(FlatIcons.Sun, null, tint = colors.brandAccent, modifier = Modifier.size(30.dp))
                 }
-
-                FlatTagPill(
-                    text = if (isTestAlarm) "Test Alarm Active" else "Good Morning"
-                )
-
+                FlatTagPill(if (isTestAlarm) "Test Alarm Active" else "Good Morning")
+                Text(currentTimeText, style = typography.displayClock, color = colors.textPrimary)
                 Text(
-                    text = currentTimeText,
-                    style = typography.displayClock,
-                    color = colors.textPrimary
-                )
-
-                Text(
-                    text = if (cachedNews != null) {
-                        "Today's positive news edition is ready."
-                    } else {
-                        "No News means Good News."
-                    },
+                    if (cachedNews != null) "Today's positive news edition is ready." else "No News means Good News.",
                     style = typography.bodyLarge,
                     color = colors.textSecondary
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(Modifier.weight(1f))
 
-            // Bottom Action Controls (shown only while alarm is ringing)
             if (isAlarmRinging) {
                 if (cachedNews != null) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        FlatSecondaryButton(
-                            text = "I'm awake",
-                            onClick = onImAwakeClick,
-                            height = 54.dp,
-                            modifier = Modifier.fillMaxWidth(0.75f)
-                        )
-
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        FlatSecondaryButton("I'm awake", onImAwakeClick, height = 54.dp,
+                            modifier = Modifier.fillMaxWidth(0.75f))
                         FlatPrimaryButton(
-                            text = "Give me the News.",
-                            onClick = onGiveMeNewsClick,
+                            text = if (isTtsSpeaking) "Stop reading" else "Give me the News",
+                            onClick = if (isTtsSpeaking) onStopTtsClick else onGiveMeNewsClick,
                             height = 68.dp,
-                            leadingIcon = FlatIcons.Volume2,
+                            leadingIcon = if (isTtsSpeaking) FlatIcons.VolumeX else FlatIcons.Volume2,
+                            backgroundColor = if (isTtsSpeaking) colors.error else colors.brandAccent,
+                            contentColor = if (isTtsSpeaking) colors.background else colors.onBrandAccent,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
                 } else {
-                    FlatPrimaryButton(
-                        text = "I'm awake",
-                        onClick = onImAwakeClick,
-                        height = 68.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    FlatPrimaryButton("I'm awake", onImAwakeClick, height = 68.dp,
+                        modifier = Modifier.fillMaxWidth())
                 }
             }
         } else {
-            // Lock-screen Reading View after tapping "Give me the News."
+            Text(
+                text = "Have a happy day!",
+                modifier = Modifier.fillMaxWidth(),
+                style = typography.headingLarge,
+                color = colors.textPrimary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(16.dp))
+
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = "Good News - ${cachedNews?.formattedDisplayDate().orEmpty()}",
-                    style = typography.headingLarge,
-                    color = colors.textPrimary
-                )
-
                 if (cachedNews != null) {
-                    FlatCard {
-                        Text(
-                            text = "MORNING NOTE",
-                            style = typography.labelMono,
-                            color = colors.brandAccent
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = cachedNews.morningNote,
-                            style = typography.bodyLarge,
-                            color = colors.textPrimary
-                        )
-                    }
+                    Text(
+                        "Good morning! Today is ${cachedNews.formattedDisplayDate()}.",
+                        modifier = Modifier.fillMaxWidth(),
+                        style = typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                        color = colors.textPrimary,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(cachedNews.morningNote, style = typography.bodyLarge, color = colors.textPrimary)
 
                     cachedNews.items.forEach { item ->
+                        Spacer(Modifier.height(8.dp))
                         FlatCard {
                             if (item.tag.isNotBlank()) {
-                                FlatTagPill(text = item.tag)
-                                Spacer(modifier = Modifier.height(8.dp))
+                                FlatTagPill(item.tag)
+                                Spacer(Modifier.height(8.dp))
                             }
-                            Text(
-                                text = item.headline,
-                                style = typography.headingCard,
-                                color = colors.textPrimary
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = item.summary,
-                                style = typography.bodyMedium,
-                                color = colors.textSecondary
-                            )
+                            Text(item.headline, style = typography.headingCard, color = colors.textPrimary)
+                            Spacer(Modifier.height(6.dp))
+                            Text(item.summary, style = typography.bodyMedium, color = colors.textSecondary)
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+            Spacer(Modifier.height(16.dp))
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (isTtsSpeaking) {
-                    FlatPrimaryButton(
-                        text = "Speaker Off",
-                        onClick = onStopTtsClick,
-                        leadingIcon = FlatIcons.VolumeX,
-                        height = 60.dp,
-                        backgroundColor = colors.error,
-                        contentColor = colors.background,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    FlatPrimaryButton("Stop reading", onStopTtsClick,
+                        leadingIcon = FlatIcons.VolumeX, height = 60.dp,
+                        backgroundColor = colors.error, contentColor = colors.background,
+                        modifier = Modifier.fillMaxWidth())
                 }
-
-                FlatSecondaryButton(
-                    text = "Done",
-                    onClick = onCloseReadingScreen,
-                    height = 52.dp,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                FlatSecondaryButton("Done", onCloseReadingScreen, height = 52.dp,
+                    modifier = Modifier.fillMaxWidth())
             }
         }
     }

@@ -33,24 +33,16 @@ class AlarmActivity : ComponentActivity() {
         val app = application as HappyDayApplication
 
         setContent {
-            val settings by app.settingsRepository.settingsFlow.collectAsState(
-                initial = AppSettings()
-            )
+            val settings by app.settingsRepository.settingsFlow.collectAsState(initial = AppSettings())
             val cachedNews by app.newsCacheRepository.cachedNews.collectAsState()
             val isAlarmRinging by AlarmForegroundService.isAlarmRinging.collectAsState()
             val isTtsSpeaking by app.newsTtsManager.isSpeaking.collectAsState()
-
             var isReadingNewsMode by remember { mutableStateOf(false) }
 
-            BackHandler(enabled = isAlarmRinging) {
-                // Require explicit wake-up button tap while alarm is ringing.
-            }
+            BackHandler(enabled = isAlarmRinging) { }
 
-            // Return automatically to MainScreen if the 15-minute auto-timeout stopped the alarm.
             LaunchedEffect(isAlarmRinging, isReadingNewsMode, isTtsSpeaking) {
-                if (!isAlarmRinging && !isReadingNewsMode && !isTtsSpeaking) {
-                    navigateToMainAndFinish()
-                }
+                if (!isAlarmRinging && !isReadingNewsMode && !isTtsSpeaking) navigateToMainAndFinish()
             }
 
             HappyDayTheme(themeMode = settings.themeMode) {
@@ -61,29 +53,22 @@ class AlarmActivity : ComponentActivity() {
                     isTestAlarm = isTestAlarm,
                     cachedNews = cachedNews,
                     onImAwakeClick = {
+                        app.newsTtsManager.stop()
                         AlarmForegroundService.stopAlarm(this)
                         navigateToMainAndFinish()
                     },
                     onGiveMeNewsClick = {
                         AlarmForegroundService.stopAlarm(this)
-                        val news = cachedNews
-                        if (news != null) {
+                        cachedNews?.let { news ->
                             app.newsTtsManager.speakNews(news)
-                            val keyguardManager =
-                                getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-                            if (keyguardManager.isKeyguardLocked) {
-                                isReadingNewsMode = true
-                            } else {
-                                navigateToMainAndFinish()
-                            }
-                        } else {
-                            navigateToMainAndFinish()
-                        }
+                            val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+                            isReadingNewsMode = keyguardManager.isKeyguardLocked
+                            if (!keyguardManager.isKeyguardLocked) navigateToMainAndFinish()
+                        } ?: navigateToMainAndFinish()
                     },
-                    onStopTtsClick = {
-                        app.newsTtsManager.stop()
-                    },
+                    onStopTtsClick = app.newsTtsManager::stop,
                     onCloseReadingScreen = {
+                        app.newsTtsManager.stop()
                         navigateToMainAndFinish()
                     }
                 )
@@ -97,21 +82,15 @@ class AlarmActivity : ComponentActivity() {
             setTurnScreenOn(true)
         } else {
             @Suppress("DEPRECATION")
-            window.addFlags(
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-            )
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     private fun navigateToMainAndFinish() {
-        val mainIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        startActivity(mainIntent)
+        startActivity(Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        })
         finish()
     }
 }

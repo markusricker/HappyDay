@@ -1,8 +1,5 @@
 package com.happyday.alarm.ui.screens
 
-import android.app.TimePickerDialog
-import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -42,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.happyday.alarm.BuildConfig
@@ -71,7 +69,7 @@ fun SettingsScreen(
     onSelectTheme: (ThemeMode) -> Unit,
     onSelectAlarmTime: (Int, Int) -> Unit,
     onSelectAlarmFile: (String?) -> Unit,
-    onImportMp3Uri: (Uri) -> Unit,
+    onImportMp3Uri: (android.net.Uri) -> Unit,
     onDeleteMp3File: (String) -> Unit,
     onMaxVolumeChange: (Float) -> Unit,
     onSaveGitHubUrl: (String) -> Unit,
@@ -103,6 +101,13 @@ fun SettingsScreen(
         containerColor = colors.background,
         topBar = {
             Column(Modifier.fillMaxWidth().background(colors.background).statusBarsPadding()) {
+                Text(
+                    text = "Have a happy day!",
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    style = typography.headingLarge,
+                    color = colors.textPrimary,
+                    textAlign = TextAlign.Center
+                )
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -151,7 +156,7 @@ fun SettingsScreen(
                             context,
                             { _, hour, minute ->
                                 if (hour < AppSettings.MIN_ALARM_HOUR) {
-                                    Toast.makeText(context, "Choose a time from 05:00 onward.", Toast.LENGTH_SHORT).show()
+                                    android.widget.Toast.makeText(context, "Choose a time from 05:00 onward.", android.widget.Toast.LENGTH_SHORT).show()
                                 } else {
                                     onSelectAlarmTime(hour, minute)
                                 }
@@ -214,17 +219,9 @@ fun SettingsScreen(
                     Column(Modifier.weight(1f)) {
                         Text("DEVELOPER TOOLS", style = typography.labelMono, color = colors.brandAccent)
                         Spacer(Modifier.height(4.dp))
-                        Text(
-                            if (developerToolsExpanded) "News source and testing options" else "Advanced options",
-                            style = typography.bodySmall,
-                            color = colors.textSecondary
-                        )
+                        Text("Advanced options", style = typography.bodySmall, color = colors.textSecondary)
                     }
-                    Text(
-                        if (developerToolsExpanded) "−" else "+",
-                        style = typography.headingMedium,
-                        color = colors.brandAccent
-                    )
+                    Text(if (developerToolsExpanded) "−" else "+", style = typography.headingMedium, color = colors.brandAccent)
                 }
 
                 if (developerToolsExpanded) {
@@ -267,8 +264,6 @@ fun SettingsScreen(
                     Spacer(Modifier.height(20.dp))
                     Text("TESTING", style = typography.labelMono, color = colors.brandAccent)
                     Spacer(Modifier.height(8.dp))
-                    Text("Test Wake-Up Experience", style = typography.headingCard, color = colors.textPrimary)
-                    Spacer(Modifier.height(12.dp))
                     FlatPrimaryButton(
                         text = if (countdown > 0) "Alarm in ${countdown}s… (tap to cancel)" else "Test Alarm in 3 seconds",
                         onClick = { if (countdown > 0) countdown = 0 else countdown = 3 },
@@ -279,15 +274,10 @@ fun SettingsScreen(
                     Spacer(Modifier.height(20.dp))
                     Text("NEWS", style = typography.labelMono, color = colors.brandAccent)
                     Spacer(Modifier.height(8.dp))
-                    Text("Manually download the latest news file, even if news is already displayed.",
-                        style = typography.bodySmall, color = colors.textSecondary)
+                    Text("Reload the latest news.json, even if news is already displayed.", style = typography.bodySmall, color = colors.textSecondary)
                     Spacer(Modifier.height(12.dp))
-                    FlatSecondaryButton(
-                        text = "Reload news.json now",
-                        onClick = onReloadNews,
-                        leadingIcon = FlatIcons.RefreshCw,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    FlatSecondaryButton("Reload news.json now", onReloadNews,
+                        leadingIcon = FlatIcons.RefreshCw, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
@@ -295,13 +285,8 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun AlarmSoundOptionRow(
-    label: String,
-    subtitle: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    onDelete: (() -> Unit)?
-) {
+private fun AlarmSoundOptionRow(label: String, subtitle: String, selected: Boolean,
+    onClick: () -> Unit, onDelete: (() -> Unit)?) {
     val colors = HappyDayTheme.colors
     val typography = HappyDayTheme.typography
     Row(
